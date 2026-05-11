@@ -10,10 +10,44 @@ const CreateGoal = () => {
   const [priority, setPriority] = useState(1);
   const [energyRequired, setEnergyRequired] = useState("high");
   const [loading, setLoading] = useState(false);
+  const [errors, setErrors] = useState({});
   const navigate = useNavigate();
+
+  const validate = () => {
+    const newErrors = {};
+
+    if (!title.trim()) {
+      newErrors.title = "Title is required";
+    } else if (title.trim().length < 3) {
+      newErrors.title = "Title must be at least 3 characters";
+    }
+
+    if (!deadline) {
+      newErrors.deadline = "Deadline is required";
+    } else if (new Date(deadline) < new Date()) {
+      newErrors.deadline = "Deadline must be in the future";
+    }
+
+    if (!estimatedTime || estimatedTime < 1) {
+      newErrors.estimatedTime = "Enter a valid time";
+    }
+
+    if (!priority || priority < 1 || priority > 5) {
+      newErrors.priority = "Priority must be between 1 and 5";
+    }
+
+    return newErrors;
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    const newErrors = validate();
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
     setLoading(true);
     try {
       const newGoal = {
@@ -26,6 +60,7 @@ const CreateGoal = () => {
       };
 
       await createGoal(newGoal);
+      toast.success("Goal created")
       navigate("/dashboard");
     } catch (error) {
       console.log(error);
@@ -34,6 +69,7 @@ const CreateGoal = () => {
       setLoading(false);
     }
   };
+
   return (
     <div className="bg-gray-800 p-6 rounded-lg">
       {/* header */}
@@ -41,9 +77,7 @@ const CreateGoal = () => {
         <h2 className="">New Goal</h2>
         <button
           type="button"
-          onClick={() => {
-            navigate(-1);
-          }}
+          onClick={() => navigate(-1)}
           className="text-gray-400 text-sm"
         >
           Cancel
@@ -54,42 +88,54 @@ const CreateGoal = () => {
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* title */}
         <div>
-          <label htmlFor="title" className=" text-gray-300">
+          <label htmlFor="title" className="text-gray-300">
             Title
           </label>
           <input
             id="title"
             type="text"
-            placeholder="eg.Practice DSA"
+            placeholder="eg. Practice DSA"
+            value={title.trim()}
             onChange={(e) => {
               setTitle(e.target.value);
+              if (errors.title) setErrors({...errors, title: ""});
             }}
-            required
-            className="w-full my-2 px-2 py-2.5 bg-gray-600 border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:outline-none"
+            className={`w-full my-2 px-2 py-2.5 bg-gray-600 rounded-lg focus:ring-2 focus:ring-gray-500 focus:outline-none border-2 ${
+              errors.title ? "border-red-500" : "border-transparent"
+            }`}
           />
+          {errors.title && (
+            <p className="text-red-400 text-xs -mt-1">{errors.title}</p>
+          )}
         </div>
 
         {/* deadline */}
         <div>
-          <label htmlFor="deadline" className=" text-gray-300">
+          <label htmlFor="deadline" className="text-gray-300">
             Deadline
           </label>
           <input
             type="date"
+            min={new Date().toISOString().split("T")[0]}
             id="deadline"
-            placeholder="Pick a Date"
+            value={deadline}
             onChange={(e) => {
               setDeadline(e.target.value);
+              if (errors.deadline) setErrors({...errors, deadline: ""});
             }}
-            required
-            className="w-full my-2 px-2 py-2.5 bg-gray-600 border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:outline-none"
+            className={`w-full my-2 px-2 py-2.5 bg-gray-600 rounded-lg focus:ring-2 focus:ring-gray-500 focus:outline-none border-2 ${
+              errors.deadline ? "border-red-500" : "border-transparent"
+            }`}
           />
+          {errors.deadline && (
+            <p className="text-red-400 text-xs -mt-1">{errors.deadline}</p>
+          )}
         </div>
 
         <div className="flex items-center justify-evenly gap-3">
           {/* Estimated time */}
-          <div>
-            <label htmlFor="estimatedTime" className=" text-gray-300">
+          <div className="flex-1">
+            <label htmlFor="estimatedTime" className="text-gray-300">
               Est. time (min)
             </label>
             <input
@@ -100,14 +146,23 @@ const CreateGoal = () => {
               value={estimatedTime}
               onChange={(e) => {
                 setEstimatedTime(Number(e.target.value));
+                if (errors.estimatedTime)
+                  setErrors({...errors, estimatedTime: ""});
               }}
-              required
-              className="w-full my-2 px-2 py-2.5 bg-gray-600 border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:outline-none"
+              className={`w-full my-2 px-2 py-2.5 bg-gray-600 rounded-lg focus:ring-2 focus:ring-gray-500 focus:outline-none border-2 ${
+                errors.estimatedTime ? "border-red-500" : "border-transparent"
+              }`}
             />
+            {errors.estimatedTime && (
+              <p className="text-red-400 text-xs -mt-1">
+                {errors.estimatedTime}
+              </p>
+            )}
           </div>
+
           {/* Priority */}
-          <div>
-            <label htmlFor="priority" className=" text-gray-300">
+          <div className="flex-1">
+            <label htmlFor="priority" className="text-gray-300">
               Priority (1-5)
             </label>
             <input
@@ -118,62 +173,48 @@ const CreateGoal = () => {
               value={priority}
               onChange={(e) => {
                 setPriority(Number(e.target.value));
+                if (errors.priority) setErrors({...errors, priority: ""});
               }}
-              required
-              className="w-full my-2 px-2 py-2.5 bg-gray-600 border-gray-300 rounded-lg focus:ring-2 focus:ring-gray-500 focus:outline-none"
+              className={`w-full my-2 px-2 py-2.5 bg-gray-600 rounded-lg focus:ring-2 focus:ring-gray-500 focus:outline-none border-2 ${
+                errors.priority ? "border-red-500" : "border-transparent"
+              }`}
             />
+            {errors.priority && (
+              <p className="text-red-400 text-xs -mt-1">{errors.priority}</p>
+            )}
           </div>
         </div>
 
         {/* Energy Required */}
         <div>
-          <label htmlFor="energyRequired" className=" text-gray-300">
+          <label htmlFor="energyRequired" className="text-gray-300">
             Energy needed
           </label>
           <div className="grid grid-cols-3 gap-3 my-2">
-            <button
-              type="button"
-              onClick={() => setEnergyRequired("high")}
-              className={`border-2 py-2 rounded-lg transition-all ${
-                energyRequired === "high"
-                  ? "border-purple-700 text-purple-700"
-                  : "border-gray-700"
-              }`}
-            >
-              High
-            </button>
-            <button
-              type="button"
-              onClick={() => setEnergyRequired("medium")}
-              className={`border-2 py-2 rounded-lg transition-all ${
-                energyRequired === "medium"
-                  ? "border-purple-700 text-purple-700"
-                  : "border-gray-700"
-              }`}
-            >
-              Medium
-            </button>
-            <button
-              type="button"
-              onClick={() => setEnergyRequired("low")}
-              className={`border-2 py-2 rounded-lg transition-all ${
-                energyRequired === "low"
-                  ? "border-purple-700 text-purple-700"
-                  : "border-gray-700"
-              }`}
-            >
-              Low
-            </button>
+            {["high", "medium", "low"].map((level) => (
+              <button
+                key={level}
+                type="button"
+                onClick={() => setEnergyRequired(level)}
+                className={`border-2 py-2 rounded-lg capitalize transition-all ${
+                  energyRequired === level
+                    ? "border-purple-700 text-purple-700"
+                    : "border-gray-700"
+                }`}
+              >
+                {level}
+              </button>
+            ))}
           </div>
         </div>
 
         <div className="flex items-center justify-center my-4">
           <button
             type="submit"
-            className="w-full border-2 border-gray-700 py-2 px-4 rounded-lg hover:bg-purple-700 cursor-pointer active:scale-95 transition-all"
+            className="w-full border-2 border-gray-700 py-2 px-4 rounded-lg hover:bg-purple-700 cursor-pointer active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             disabled={loading}
           >
-            {loading ? "Creating Goal.." : "Create Goal"}
+            {loading ? "Creating Goal..." : "Create Goal"}
           </button>
         </div>
       </form>
