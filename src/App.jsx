@@ -1,4 +1,4 @@
-import {Route, Routes, BrowserRouter} from "react-router-dom";
+import {Route, Routes, BrowserRouter, Navigate} from "react-router-dom";
 import {ToastContainer} from "react-toastify";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
@@ -28,6 +28,7 @@ function App() {
         </Route>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
+        <Route path="/" element={<Navigate to="/register" replace />} />
       </Routes>
     </BrowserRouter>
   );
