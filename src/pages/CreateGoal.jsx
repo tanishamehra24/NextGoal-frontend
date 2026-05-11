@@ -95,7 +95,7 @@ const CreateGoal = () => {
             id="title"
             type="text"
             placeholder="eg. Practice DSA"
-            value={title.trim()}
+            value={title}
             onChange={(e) => {
               setTitle(e.target.value);
               if (errors.title) setErrors({...errors, title: ""});
