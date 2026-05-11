@@ -54,14 +54,13 @@ const Login = () => {
             className="w-full bg-white text-gray-900 py-2.5 rounded-lg font-medium hover:bg-gray-700 active:scale-95 transition"
           >
             {isLoading ? "Signing In" : "Sign In"}
-          </button>
-
-          <Link 
-          to={"/register"}
-          className=" bg-white text-gray-900 px-4 py-2.5 rounded-lg font-medium hover:bg-gray-700 active:scale-95 transition"
-          >
-            Create Account
-          </Link>
+          </button> 
+            <Link
+              to={"/register"}
+              className=" block w-full text-center bg-white text-gray-900 px-4 py-2.5 rounded-lg font-medium hover:bg-gray-700 active:scale-95 transition"
+            >
+              Create Account
+            </Link>
         </form>
       </div>
     </section>

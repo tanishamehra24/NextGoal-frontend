@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {useNavigate} from "react-router";
+import {Link, useNavigate} from "react-router";
 import {register} from "../services/api";
 import {toast} from "react-toastify";
 
@@ -18,7 +18,7 @@ const Register = () => {
       toast.success("Account Created Successfully!");
       navigate("/login");
     } catch (error) {
-      toast.error("Some error occurred!");
+      toast.error(error.response?.data?.message || "Registration failed");
       console.log(error.message);
     } finally {
       setIsLoading(false);
@@ -61,11 +61,11 @@ const Register = () => {
           >
             {isLoading ? "Creating Account" : "Create Account"}
           </button>
-
-          <button className="w-full bg-white text-gray-900 py-2.5 rounded-lg font-medium hover:bg-gray-700 active:scale-95 transition">
-            Sign In
-          </button>
         </form>
+        <Link className=" block w-full text-center bg-white text-gray-900 py-2.5 rounded-lg font-medium hover:bg-gray-700 active:scale-95 transition my-4"
+        to={'/login'}>
+          Sign In
+        </Link>
       </div>
     </section>
   );
