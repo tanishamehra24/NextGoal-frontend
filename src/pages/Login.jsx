@@ -62,6 +62,11 @@ const Login = () => {
               Create Account
             </Link>
         </form>
+        <div className="my-2 px-2 text-center text-sm">
+          <p>Demo Account</p>
+          <p>Email: demo@nextgoal.com</p>
+          <p>Password: d1234</p>
+        </div>
       </div>
     </section>
   );
